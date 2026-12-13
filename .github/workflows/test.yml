@@ -1,0 +1,19 @@
+name: Test formulas
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        formula: [tuck, vigil]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Link this checkout as the tap
+        run: |
+          TAPS="$(brew --repository)/Library/Taps/dominik-meszaros"
+          mkdir -p "$TAPS"
+          ln -s "$GITHUB_WORKSPACE" "$TAPS/homebrew-tap"
+      - run: brew install --build-from-source dominik-meszaros/tap/${{ matrix.formula }}
+      - run: brew test dominik-meszaros/tap/${{ matrix.formula }}
+      - run: brew audit --formula dominik-meszaros/tap/${{ matrix.formula }} || true
