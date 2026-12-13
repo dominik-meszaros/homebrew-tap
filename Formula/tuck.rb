@@ -8,7 +8,10 @@ class Tuck < Formula
 
   depends_on xcode: ["15.0", :build]
   depends_on :macos
-  depends_on macos: :sonoma
+
+  on_macos do
+    depends_on macos: :sonoma
+  end
 
   def install
     ENV["SWIFT_BUILD_FLAGS"] = "--disable-sandbox"
